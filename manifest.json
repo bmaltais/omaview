@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "io.github.bmaltais.omadows-taskview",
+  "id": "io.github.bmaltais.omaview",
   "name": "Task View",
   "version": "0.1.0",
   "author": "Bernard Maltais",
@@ -11,5 +11,5 @@
   "entryPoints": {
     "overlay": "TaskView.qml"
   },
-  "homepage": "https://github.com/bmaltais/omadows"
+  "homepage": "https://github.com/bmaltais/omaview"
 }

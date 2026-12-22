@@ -13,12 +13,12 @@ workspace, with a strip of the monitor's workspaces along the bottom. An overlay
 Install the folder as a plugin and enable it:
 
 ```sh
-cp -r . ~/.config/omarchy/plugins/io.github.bmaltais.omadows-taskview
-omarchy plugin enable io.github.bmaltais.omadows-taskview
+cp -r . ~/.config/omarchy/plugins/io.github.bmaltais.omaview
+omarchy plugin enable io.github.bmaltais.omaview
 ```
 
-Open and close it with `omarchy-shell shell toggle io.github.bmaltais.omadows-taskview`, or bind a key in Hyprland to
-the Lua dispatcher `{ panel = "io.github.bmaltais.omadows-taskview" }` (Omarchy's `default/hypr/helpers.lua`).
+Open and close it with `omarchy-shell shell toggle io.github.bmaltais.omaview`, or bind a key in Hyprland to
+the Lua dispatcher `{ panel = "io.github.bmaltais.omaview" }` (Omarchy's `default/hypr/helpers.lua`).
 The plugin binds no key and has no setting but one environment variable.
 
 - **Grid:** the windows of the selected workspace, most recently used first, the focused one selected. Tiles are as large

@@ -16,7 +16,7 @@ Item {
   property var shell: null
   property var manifest: null
 
-  readonly property string pluginId: "io.github.bmaltais.omadows-taskview"
+  readonly property string pluginId: "io.github.bmaltais.omaview"
   // Overlay contract: the shell reads `opened` to tell whether a toggle opens or closes.
   property bool opened: false
   property bool loaded: false                  // its window list is in
