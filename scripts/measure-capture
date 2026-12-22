@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Measures whether Task View gets a picture of a window that is on another workspace, or minimized, and how long the first
+# picture takes, in the devkit's nested session (so nothing of your desktop is touched). It starts a session, puts foot
+# windows on workspaces 1-3 (the strip's own click moves between workspaces), minimizes one with Omarchy's command, then
+# shows each workspace's windows (with the keys) and polls `dev layout` until every tile says `picture`. Prints one line per
+# tile, and the GPU memory with Task View closed and open when nvidia-smi is there. Ends the session. Set WINDOWS (default 3
+# per workspace) for more windows. The answer is the nested session's GPU path; docs/capture.md says what that leaves open.
+set -u
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+dev=$here/taskview-dev
+WINDOWS=${WINDOWS:-3}
+# shellcheck source=scene.sh
+source "$here/scene.sh"
+trap '"$dev" down >/dev/null 2>&1' EXIT
+
+gpu() { command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | head -1 || echo n/a; }
+
+build_scene || exit 1
+echo "workspaces (strip order): windows, minimized one on ws2; the monitor is on $( ( eval "$("$dev" env)"; hyprctl -j monitors | jq -r '.[0].activeWorkspace.id' ) )"
+echo
+printf '%-6s %-12s %-10s %-12s %s\n' workspace window kind result "first picture"
+mem_closed=$(gpu)
+open_view
+mem_open_active=$(gpu)
+for ws in 1 2 3; do
+  show_workspace "$ws"
+  start=$(date +%s%N)
+  while :; do
+    rows=$("$dev" layout | jq -c '[.tiles[] | {title, kind, picture}]')
+    pending=$(jq '[.[] | select(.picture == "waiting")] | length' <<<"$rows")
+    now=$(( ($(date +%s%N) - start) / 1000000 ))
+    [[ $pending -eq 0 || $now -gt 6000 ]] && break
+    sleep 0.15
+  done
+  jq -r --arg ws "$ws" --arg ms "$now" '.[] | "\($ws)\t\(.title)\t\(.kind)\t\(.picture)\t\($ms) ms (all tiles of the workspace)"' <<<"$rows" |
+    awk -F'\t' '{ printf "%-6s %-12s %-10s %-12s %s\n", $1, $2, $3, $4, $5 }'
+done
+mem_open_all=$(gpu)
+echo
+echo "GPU memory used (MiB): closed $mem_closed, open on the active workspace $mem_open_active, after showing all three $mem_open_all"
+"$dev" errors

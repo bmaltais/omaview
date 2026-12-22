@@ -1,0 +1,32 @@
+#!/bin/bash
+# Fast checks for Task View, no compositor: its logic under Node, Omarchy's own manifest check, the shell scripts.
+# Run it from anywhere; it touches nothing outside a scratch folder.
+set -u
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+failed=0
+fail() { echo "FAIL: $*"; failed=1; }
+
+if command -v node >/dev/null; then
+  node --test "$root/tests/" >"$scratch/node.out" 2>&1 || { cat "$scratch/node.out"; fail "node tests"; }
+else
+  echo "skip: node not found, TaskViewModel.js not tested"
+fi
+if command -v omarchy-plugin-validate >/dev/null; then
+  omarchy-plugin-validate "$root" >"$scratch/validate.out" 2>&1 || { cat "$scratch/validate.out"; fail "omarchy plugin validate"; }
+else
+  echo "skip: omarchy-plugin-validate not found, manifest not validated"
+fi
+for f in "$root"/i18n/*.json "$root/manifest.json"; do
+  python3 -c 'import json, sys; json.load(open(sys.argv[1]))' "$f" || fail "not valid JSON: $f"
+done
+if command -v shellcheck >/dev/null; then
+  shellcheck -x -P SCRIPTDIR "$root"/scripts/* || failed=1
+fi
+# Nothing of the plugin may reach outside its folder (it is split out into a repository of its own).
+if grep -rnE '\.\./(lua|themes|taskbar|appearance|plugin-switcher)|omalook|omadows_' --include='*.qml' --include='*.js' --include='*.json' "$root" | grep -q .; then
+  fail "the plugin refers to something outside its folder"
+fi
+((failed == 0)) && echo "taskview check: ok" || echo "taskview check: FAILED"
+exit "$failed"

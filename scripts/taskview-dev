@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# The devkit's `dev` (omarchy-plugin-devkit), run for Task View: a nested Hyprland and Omarchy shell out of reach of your mouse
+# and keyboard (the one allowed touch of the real Hyprland is its headless monitor). Run it as
+#   scripts/taskview-dev up
+# (QT_QPA_PLATFORMTHEME= because qtengine makes Quickshell crash in the session). Not run by scripts/check.
+# Set OMARCHY_PLUGIN_DEVKIT to the kit's checkout if it is not at one of the default places.
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+kit=
+for dir in "${OMARCHY_PLUGIN_DEVKIT:-}" "$HOME/github/omarchy-plugin-devkit" "$HOME/StartFS/github/omarchy-plugin-devkit"; do
+  [[ -n $dir && -x $dir/bin/dev ]] && { kit=$dir/bin/dev; break; }
+done
+[[ -n $kit ]] || { echo "taskview-dev: no devkit found (set OMARCHY_PLUGIN_DEVKIT)" >&2; exit 1; }
+export DEVKIT_APP_ROOT=$here DEVKIT_CONF=$here/scripts/devkit.conf
+export OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy} DEV_WATCH=${DEV_WATCH:-0} QT_QPA_PLATFORMTHEME=
+exec "$kit" "$@"

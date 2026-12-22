@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Screenshots of Task View in the devkit's nested session: scripts/screenshots OUTDIR PREFIX. Builds the scene of scene.sh
+# (WINDOWS per workspace, default 3), opens Task View on the workspace the monitor is on, then shows another workspace, then
+# the strip with the keys, and saves PREFIX-grid.png, PREFIX-other.png, PREFIX-strip.png. Colours: the stock theme, or the
+# palette of the colors.toml in TASKVIEW_COLORS; TASKVIEW_CAPTURE=off takes the icons-only pictures.
+set -u
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+dev=$here/taskview-dev
+out=${1:?usage: screenshots OUTDIR PREFIX}
+prefix=${2:?usage: screenshots OUTDIR PREFIX}
+WINDOWS=${WINDOWS:-3}
+# shellcheck source=scene.sh
+source "$here/scene.sh"
+trap '"$dev" down >/dev/null 2>&1' EXIT
+mkdir -p "$out"
+
+build_scene || exit 1
+open_view
+"$dev" shot "$out/$prefix-grid.png" >/dev/null
+show_workspace 1
+sleep 1.5
+"$dev" shot "$out/$prefix-other.png" >/dev/null
+"$dev" key Right >/dev/null; "$dev" key Right >/dev/null
+sleep 1.5
+"$dev" shot "$out/$prefix-strip.png" >/dev/null
+echo "saved $out/$prefix-{grid,other,strip}.png"
+"$dev" errors
