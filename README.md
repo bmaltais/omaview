@@ -63,9 +63,16 @@ the app's icon and title below; until a picture arrives, or when none can be had
 | `Tile.qml`, `Thumbnail.qml`, `StripEntry.qml` | A window tile, its picture (behind a `Loader`), a strip entry |
 | `i18n/en.json` | Texts |
 
-## Not verified
+## Verified
 
-On a real desktop (not the nested session): the key that opens it while another overlay is up; pictures on the real GPU
-with big windows; several monitors; Super+Tab-style toggling while the overlay holds the keyboard.
+On the owner's real Omarchy 4.6 desktop (2026-12-22): opening with Super+Tab (via omadows) and the Task View button
+(via StartBar), the grid, strip, keys and mouse, and focusing windows across workspaces. Not covered: several monitors, and
+pictures of very large or video windows on hidden workspaces.
+
+## With omadows and StartBar
+
+[omadows](https://github.com/bmaltais/omadows) installs this plugin from a pinned commit (`extras on taskview`) and binds
+Win+Tab to it; [StartBar](https://github.com/bmaltais/StartBar) can show a Task View button that opens it
+(`showTaskView` and `taskViewCommand`). Neither is required: the plugin stands alone.
 
 MIT licensed.
