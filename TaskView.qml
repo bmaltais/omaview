@@ -164,15 +164,14 @@ Item {
     var entry = root.model.entries[entryIndex]
     var window = entry ? entry.windows[windowIndex] : null
     if (!window) return
-    var steps = Model.focusPlan(window, entry, root.model.activeId)
+    // Run first, then close: closing hands the plugin back to the shell, after which `root.run` is no longer callable.
+    root.run(Model.focusPlan(window, entry, root.model.activeId))
     root.dismiss()
-    root.run(steps)
   }
 
   function pickWorkspace(entryIndex) {
-    var steps = Model.workspacePlan(root.model.entries[entryIndex])
+    root.run(Model.workspacePlan(root.model.entries[entryIndex]))
     root.dismiss()
-    root.run(steps)
   }
 
   function pickSelected() {
